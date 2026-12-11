@@ -302,7 +302,8 @@ localparam CONF_STR = {
    "P1O[20:19],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
    "P1O[5:3],Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
    "P1O[7:6],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
-   "P1O[2],Orientation,Vert,Horz;",	 
+   "P1O[2],Orientation,Vert,Horz;",
+   "P1O[9],Flip Screen,Off,On;",	 
 	"-;",
 	"DIP;",
 	"-;",
@@ -526,7 +527,7 @@ exerion_fpga excore(
 	.pause(pause_cpu),
 	.CONTROLS(~{m_coin,m_start2p,m_start1p,m_shoot2,m_shoot,m_left,m_right,m_down,m_up}),
 	.DIP1(sw[1]), //dip switch #1 - filter out table option &8'h7F
-	.DIP2(sw[2]),
+	.DIP2(sw[2]), .FLIP(status[9]),
 	.dn_addr(ioctl_addr),
 	.dn_data(ioctl_dout),
 	.dn_wr(ioctl_wr && !ioctl_index), //& rom_download

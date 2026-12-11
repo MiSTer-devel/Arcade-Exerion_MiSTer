@@ -26,6 +26,7 @@ module exerion_fpga(
 	output V_BLANK,
 	input RESET_n,				//from sv to core, check implementation
 	input pause,
+	input FLIP,				//OSD flip screen, XORed with the game's player-2 flip
 	input [8:0] CONTROLS,	
 	input [7:0] DIP1,
 	input [7:0] DIP2,
@@ -336,7 +337,9 @@ prom6301_L8 UL8(
 
 //wire rSSEL;
 
-reg r2UP,nr2UP; //player 2 active (flips controls & screen logic)
+reg game2UP; //player 2 active (flips screen logic), written by the game
+wire r2UP  = game2UP ^ FLIP; //OSD Flip Screen turns the board flip on; cocktail P2 still toggles it
+wire nr2UP = ~r2UP;
 
 wire [8:0] pixHcntz;
 wire [7:0] pixVcntz;
@@ -345,8 +348,7 @@ reg char_ROMA12 ;
 reg [1:0] U8L_A76,CD54;
 
 always @(posedge IO1) begin
-	r2UP<=Z80A_databus_out[0];			//screen inversion for player 2
-	nr2UP<=!Z80A_databus_out[0];
+	game2UP<=Z80A_databus_out[0];			//screen inversion for player 2
 	U8L_A76[1:0]<=Z80A_databus_out[2:1];
 	char_ROMA12<=Z80A_databus_out[3];
 	CD54[1:0]<=Z80A_databus_out[7:6];
@@ -750,6 +752,7 @@ exer_background ex_bg(
 	.rSSEL(rSSEL),
 	.nVDSP(nVDSP),
 	.SNHI(SNHI),
+	.FLIP(FLIP),
 	.r2UP(r2UP),
 	.nr2UP(nr2UP),
 	.pixH(pixH[3:0]),

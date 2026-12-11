@@ -11,6 +11,7 @@ module exer_background(
 	input rSSEL,
 	input nVDSP,
 	input SNHI,
+	input FLIP,				//OSD flip: puts the background CPU in its cocktail (flipped) drawing mode
 	input r2UP,
 	input nr2UP,
 	input [3:0] pixH,
@@ -74,13 +75,19 @@ end
 // **Z80B********* SECOND CPU IC SELECTION LOGIC FOR BACKGROUND GRAPHICS *****************
 
 always @(posedge clk_sys) begin
-			Z80B_databus_in <= 	(!BG_PROM & !Z80B_MREQ) 				? bg_prom_prog2_out:
+			Z80B_databus_in <= 	(!BG_PROM & !Z80B_MREQ) 				? bg_prom_prog2_fl:
 										(!Z80B_RD & !BG_RAM)    				? U4V_Z80B_RAM_out:
 										(!Z80B_RD & !BG_IO2)   					? Z80A_IO2:
 										(!Z80B_RD & !BG_VDSP)					? ({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,nVDSP,SNHI}):
 																						8'b00000000;
 end
 																						
+// OSD flip: the background program tests its cocktail flag (RAM 401A) at 0D50 and 0DC0 with "jp z" (CA).
+// With FLIP on, those two opcodes read as "jp nz" (C2), so the flipped drawing paths run when the flag is 0
+// and the normal paths run if the game itself sets the flag (cocktail player 2): the same XOR as the video flip bit.
+wire bg_flip_op = FLIP && (bg_prom_prog2_out == 8'hCA) && ((Z80B_addrbus[12:0] == 13'h0D54) || (Z80B_addrbus[12:0] == 13'h0DC4));
+wire [7:0] bg_prom_prog2_fl = bg_flip_op ? 8'hC2 : bg_prom_prog2_out;
+
 eprom_6 prom_prog2 //background layer program ROM
 (
 	.ADDR(Z80B_addrbus[12:0]),//
